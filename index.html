@@ -610,11 +610,11 @@ html[data-theme="light"] .pm-social a:hover,html[data-theme="light"] .pm-social 
         <li class="has-sub">
           <button class="nav-link" type="button" aria-haspopup="true" aria-expanded="false">Product<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
           <ul class="sub">
-            <li><a href="#services">Microsoft Excel</a></li>
-            <li><a href="#services">Microsoft Word</a></li>
-            <li><a href="#services">On-Page SEO</a></li>
-            <li><a href="#services">Website Build</a></li>
-            <li><a href="#services">Apps Build</a></li>
+            <li><a href="microsoft-excel.html">Microsoft Excel</a></li>
+            <li><a href="microsoft-word.html">Microsoft Word</a></li>
+            <li><a href="on-page-seo.html">On-Page SEO</a></li>
+            <li><a href="website-build.html">Website Build</a></li>
+            <li><a href="apps-build.html">Apps Build</a></li>
           </ul>
         </li>
       </ul>
@@ -960,6 +960,7 @@ html[data-theme="light"] .pm-social a:hover,html[data-theme="light"] .pm-social 
     <ul class="sm-list" id="svc-list"></ul>
     <div class="sm-actions">
       <a class="btn primary" id="svc-hire" href="#hire">Hire for this Service</a>
+      <a class="btn ghost" id="svc-more" href="#">Full details</a>
       <button class="btn ghost" type="button" data-close>Close</button>
     </div>
   </div>
@@ -1327,6 +1328,7 @@ document.addEventListener("touchstart",function(){},{passive:true});
   var dlg=document.getElementById("svc-modal");
   if(!dlg||typeof dlg.showModal!=="function")return;
   var MAP={excel:"MS Excel & Data Entry",word:"MS Word Formatting",seo:"On-Page SEO",web:"Website Build",apps:"Apps Build"};
+  var PAGES={excel:"microsoft-excel.html",word:"microsoft-word.html",seo:"on-page-seo.html",web:"website-build.html",apps:"apps-build.html"};
   document.querySelectorAll("[data-service]").forEach(function(btn){
     btn.addEventListener("click",function(){
       var card=btn.closest(".card"),tile=card.querySelector(".tile"),t=document.getElementById("svc-tile");
@@ -1336,6 +1338,7 @@ document.addEventListener("touchstart",function(){},{passive:true});
       var list=document.getElementById("svc-list");list.innerHTML="";
       card.querySelectorAll("ul li").forEach(function(li){var n=document.createElement("li");n.textContent=li.textContent;list.appendChild(n)});
       document.getElementById("svc-hire").setAttribute("data-svc",MAP[btn.getAttribute("data-service")]||"");
+      document.getElementById("svc-more").href=PAGES[btn.getAttribute("data-service")]||"#";
       dlg.showModal();
     });
   });
@@ -1530,6 +1533,17 @@ document.addEventListener("touchstart",function(){},{passive:true});
   });
   /* keep other open tabs in sync */
   window.addEventListener("storage",function(e){if(e.key==="stm-theme")apply(e.newValue==="light"?"light":"dark")});
+})();
+</script>
+<script>
+(function(){
+  /* index.html?service=excel#hire  ->  Hire Me form opens with that service selected */
+  try{
+    var key=new URLSearchParams(location.search).get("service");
+    var MAP={excel:"MS Excel & Data Entry",word:"MS Word Formatting",seo:"On-Page SEO",web:"Website Build",apps:"Apps Build"};
+    var sel=document.getElementById("f-service");
+    if(key&&MAP[key]&&sel)sel.value=MAP[key];
+  }catch(e){}
 })();
 </script>
 </body>
