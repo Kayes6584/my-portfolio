@@ -274,13 +274,12 @@ html[data-theme="light"] .sub a:hover,html[data-theme="light"] .sub a:focus-visi
     <p class="lead" id="p-lead">Four plans for every service: Normal, Standard, Ultra and Customization.</p>
     <div class="ctrls" id="ctrl-row">
       <div class="chips" id="svc-chips" role="navigation" aria-label="Choose a service"></div>
-      <div class="seg" id="cur-seg" role="group" aria-label="Currency"><button type="button" data-cur="usd" aria-pressed="true">USD ($)</button><button type="button" data-cur="bdt" aria-pressed="false">BDT (&#2547;)</button></div>
     </div>
   </div>
 
   <section class="blk" id="plans-block">
     <div class="plans" id="plans-grid" aria-live="polite"></div>
-    <p class="note">Prices are starting points in the currency you choose. Your final quote depends on the size of the project and is agreed before work starts. <a href="" id="svc-page-link" style="color:var(--green);font-weight:600">About this service</a></p>
+    <p class="note">All prices are starting prices in US dollars (USD). Your final quote depends on the size of the project and is agreed before work starts. <a href="" id="svc-page-link" style="color:var(--green);font-weight:600">About this service</a></p>
   </section>
 
   <section class="blk" id="pick-block" hidden>
@@ -290,7 +289,7 @@ html[data-theme="light"] .sub a:hover,html[data-theme="light"] .sub a:focus-visi
 
   <section class="blk" id="pricing-faq">
     <h2 class="reveal">Pricing questions</h2>
-    <div class="faqs"><details class="faq reveal"><summary>What does each plan mean?</summary><p>Normal is for small, one-off jobs, Standard for regular business needs and Ultra for larger, more complete projects. Customization is for anything that does not fit, with the scope and price agreed together.</p></details><details class="faq reveal"><summary>Are these the final prices?</summary><p>The prices shown are starting points. The final quote depends on the size and details of your project, and we agree it before work starts.</p></details><details class="faq reveal"><summary>Can I pay in US dollars?</summary><p>Yes. You can give your budget in USD or BDT when you place your order, and the price table above can show either currency.</p></details><details class="faq reveal"><summary>What if I need something between two plans?</summary><p>Choose Customization and describe what you need. I will suggest a plan and a price that fits.</p></details></div>
+    <div class="faqs"><details class="faq reveal"><summary>What does each plan mean?</summary><p>Normal is for small, one-off jobs, Standard for regular business needs and Ultra for larger, more complete projects. Customization is for anything that does not fit, with the scope and price agreed together.</p></details><details class="faq reveal"><summary>Are these the final prices?</summary><p>The prices shown are starting points. The final quote depends on the size and details of your project, and we agree it before work starts.</p></details><details class="faq reveal"><summary>Which currency are the prices in?</summary><p>All starting prices on this page are in US dollars (USD).</p></details><details class="faq reveal"><summary>What if I need something between two plans?</summary><p>Choose Customization and describe what you need. I will suggest a plan and a price that fits.</p></details></div>
   </section>
 
   <section class="blk" id="quote">
@@ -374,16 +373,17 @@ html[data-theme="light"] .sub a:hover,html[data-theme="light"] .sub a:focus-visi
 (function(){
   /* ======================================================================
      EDIT YOUR PRICES HERE
-     usd / bdt = the "starting from" price as a plain number, for example usd:50 or bdt:5500.
-     Leave null to show "Price on request". Customization is always a custom quote.
+     Starting prices in US dollars, as plain numbers. Customization is always a custom quote.
+     Set a price to null to show "Price on request" instead.
      ====================================================================== */
   var PRICES={
-    excel:{normal:{usd:null,bdt:null},standard:{usd:null,bdt:null},ultra:{usd:null,bdt:null}},
-    word: {normal:{usd:null,bdt:null},standard:{usd:null,bdt:null},ultra:{usd:null,bdt:null}},
-    seo:  {normal:{usd:null,bdt:null},standard:{usd:null,bdt:null},ultra:{usd:null,bdt:null}},
-    web:  {normal:{usd:null,bdt:null},standard:{usd:null,bdt:null},ultra:{usd:null,bdt:null}},
-    apps: {normal:{usd:null,bdt:null},standard:{usd:null,bdt:null},ultra:{usd:null,bdt:null}}
+    web:  {normal:35, standard:75,  ultra:150},
+    apps: {normal:50, standard:120, ultra:250},
+    seo:  {normal:25, standard:55,  ultra:110},
+    excel:{normal:15, standard:35,  ultra:70},
+    word: {normal:10, standard:25,  ultra:50}
   };
+
 
   /* what each plan includes (edit the wording to match what you really deliver) */
   var TAGLINES={normal:"For small, one-off jobs",standard:"For regular business needs",ultra:"For larger, more complete projects",custom:"For something specific"};
@@ -421,14 +421,11 @@ html[data-theme="light"] .sub a:hover,html[data-theme="light"] .sub a:focus-visi
 
   var key=new URLSearchParams(location.search).get("service");
   if(!SERVICES[key])key=null;
-  var currency="usd";
-  try{if(localStorage.getItem("stm-currency")==="bdt")currency="bdt"}catch(e){}
-
   function priceFor(tier){
-    var p=PRICES[key]&&PRICES[key][tier],v=p&&p[currency];
+    var v=PRICES[key]&&PRICES[key][tier];
     return (v===null||v===undefined||v==="")?null:Number(v);
   }
-  function fmt(n){return (currency==="usd"?"$":"\u09f3")+n.toLocaleString("en-US")}
+  function fmt(n){return "$"+n.toLocaleString("en-US")}
   function orderLink(plan){return "index.html?service="+key+"&plan="+plan+"#hire"}
 
   function plan(tier,i){
@@ -441,7 +438,7 @@ html[data-theme="light"] .sub a:hover,html[data-theme="light"] .sub a:focus-visi
       c.appendChild(el("p","pnote","Agreed together after we talk through your project."));
     }else{
       var v=priceFor(tier);
-      c.appendChild(el("span","from",v===null?"Pricing":"Starting from"));
+      c.appendChild(el("span","from",v===null?"Pricing":"Starting at"));
       c.appendChild(el("div","price"+(v===null?" ask":""),v===null?"Price on request":fmt(v)));
       c.appendChild(el("p","pnote",v===null?"Tell me about your project for an exact quote.":"Final price depends on the size of your project."));
     }
@@ -484,15 +481,12 @@ html[data-theme="light"] .sub a:hover,html[data-theme="light"] .sub a:focus-visi
   var s=SERVICES[key];
   var tile=$("p-tile");tile.className="tile "+s.tile;tile.innerHTML=ICONS[s.icon]||"";if(!ICONS[s.icon])tile.textContent=s.icon;
   $("p-title").textContent=s.name+" pricing";
-  $("p-lead").textContent="Choose the plan that fits your "+s.name+" project. Prices are starting points, and the final quote depends on the size of the work.";
+  $("p-lead").textContent="Choose the plan that fits your "+s.name+" project. Prices are starting prices in US dollars, and the final quote depends on the size of the work.";
   $("crumb-svc").textContent=s.name;$("crumb-svc").href=s.page;
   $("svc-page-link").href=s.page;$("svc-page-link").textContent="About "+s.name;
   $("cta-order").href=orderLink("custom");
   chips();
-  var seg=$("cur-seg").querySelectorAll("button");
-  function paintCur(){seg.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.cur===currency?"true":"false")})}
-  seg.forEach(function(b){b.addEventListener("click",function(){currency=b.dataset.cur;try{localStorage.setItem("stm-currency",currency)}catch(e){}paintCur();renderPlans()})});
-  paintCur();setMeta();renderPlans();
+  setMeta();renderPlans();
 })();
 </script>
 <script>

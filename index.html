@@ -246,7 +246,6 @@ html.view-hire .hire{display:block}
 .hire input:focus,.hire select:focus,.hire textarea:focus{outline:2px solid var(--h-accent);outline-offset:1px;border-color:var(--h-accent)}
 .hire input:user-invalid,.hire select:user-invalid,.hire textarea:user-invalid{border-color:#ff8f85}
 .hire textarea{min-height:160px;resize:vertical}
-.budget{display:grid;grid-template-columns:1fr 150px;gap:10px}
 .hire .actions-row{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
 .hire button.btn{font:inherit;font-weight:600;cursor:pointer}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
@@ -269,7 +268,7 @@ html.view-hire .hire{display:block}
 .sum{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;margin:24px 0 0;padding:18px 20px;background:var(--h-field);border:1px solid var(--h-line);border-radius:12px}
 .sum dt{color:var(--h-muted)}
 .sum dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-@media (max-width:640px){.fgrid{grid-template-columns:1fr}.form-card{padding:22px}.budget{grid-template-columns:1fr 130px}.hire{padding:40px 0 72px}}
+@media (max-width:640px){.fgrid{grid-template-columns:1fr}.form-card{padding:22px}.hire{padding:40px 0 72px}}
 
 /* service popup */
 .card button.btn{font:inherit;font-weight:600;cursor:pointer}
@@ -893,14 +892,14 @@ html[data-theme="light"] .pm-social a:hover,html[data-theme="light"] .pm-social 
             </select>
           </div>
           <div class="field full">
-            <label for="f-amount">Estimated budget <span class="hint">(optional)</span></label>
-            <div class="budget">
-              <input id="f-amount" name="amount" type="number" min="0" step="any" inputmode="decimal" placeholder="Amount, for example 5000">
-              <select id="f-currency" name="currency" aria-label="Currency">
-                <option value="BDT" selected>BDT (৳)</option>
-                <option value="USD">USD ($)</option>
-              </select>
-            </div>
+            <label for="f-plan">Select plan <span class="hint">(optional)</span></label>
+            <select id="f-plan" name="plan">
+              <option value="" selected>Not sure yet</option>
+              <option>Normal</option>
+              <option>Standard</option>
+              <option>Ultra</option>
+              <option>Customization</option>
+            </select>
           </div>
           <div class="field full">
             <label for="f-details">Project details &amp; deadline <span class="req" aria-hidden="true">*</span></label>
@@ -920,7 +919,7 @@ html[data-theme="light"] .pm-social a:hover,html[data-theme="light"] .pm-social 
         <p>Thank you, <span id="done-name"></span>. I will contact you shortly at <b id="done-email"></b>.</p>
         <dl class="sum">
           <dt>Service</dt><dd id="done-service"></dd>
-          <dt>Budget</dt><dd id="done-budget"></dd>
+          <dt>Plan</dt><dd id="done-plan"></dd>
         </dl>
         <div class="actions-row">
           <a class="btn primary" href="#top">Back to Home</a>
@@ -1249,8 +1248,8 @@ html[data-theme="light"] .pm-social a:hover,html[data-theme="light"] .pm-social 
   if(!form||!done)return;
   var err=document.getElementById("hire-err"),btn=document.getElementById("hire-submit");
   function val(f,k){return String(f.get(k)||"").trim()}
-  function fail(name,service,details,email){
-    var body=["Name: "+name,"Email: "+email,"Service: "+service,"","Project details & deadline:",details].join("\n");
+  function fail(name,service,plan,details,email){
+    var body=["Name: "+name,"Email: "+email,"Service: "+service,"Plan: "+(plan||"Not specified"),"","Project details & deadline:",details].join("\n");
     var href="https://mail.google.com/mail/?view=cm&to="+encodeURIComponent(EMAIL)+"&su="+encodeURIComponent("Project inquiry: "+service+" – "+name)+"&body="+encodeURIComponent(body);
     err.textContent="Sorry, your request could not be sent. Please try again, or ";
     var a=document.createElement("a");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.textContent="email me directly";
@@ -1283,7 +1282,7 @@ html[data-theme="light"] .pm-social a:hover,html[data-theme="light"] .pm-social 
           email:o.email,
           "Phone / WhatsApp":o.phone||"Not provided",
           "Selected service":o.service,
-          "Estimated budget":o.budget,
+          "Selected plan":o.plan||"Not specified",
           message:o.details
         })
       });
@@ -1294,14 +1293,15 @@ html[data-theme="light"] .pm-social a:hover,html[data-theme="light"] .pm-social 
   }
   form.addEventListener("submit",async function(e){
     e.preventDefault();err.hidden=true;
-    var f=new FormData(form),name=val(f,"name"),email=val(f,"email"),service=val(f,"service"),amount=val(f,"amount"),cur=val(f,"currency"),details=val(f,"details");
-    var phone=val(f,"phone"),budget=amount?(cur==="BDT"?"৳":"$")+amount+" ("+cur+")":"Not specified";
-    var row={name:name,email:email,phone:phone||null,service:service,message:details,budget_amount:amount?Number(amount):null,budget_currency:amount?cur:null};
+    var f=new FormData(form),name=val(f,"name"),email=val(f,"email"),service=val(f,"service"),plan=val(f,"plan"),details=val(f,"details");
+    var phone=val(f,"phone");
+    /* the plan is also written at the top of the saved message, so it shows in admin.html without any database change */
+    var row={name:name,email:email,phone:phone||null,service:service,message:plan?"Selected plan: "+plan+"\n\n"+details:details};
     var label=btn.textContent;btn.disabled=true;btn.classList.add("is-loading");btn.textContent="Sending…";
     try{
       if(!val(f,"website")){
         /* both run together; the order counts as received if it was saved OR emailed */
-        var results=await Promise.allSettled([saveOrder(row),emailOrder({name:name,email:email,phone:phone,service:service,budget:budget,details:details})]);
+        var results=await Promise.allSettled([saveOrder(row),emailOrder({name:name,email:email,phone:phone,service:service,plan:plan,details:details})]);
         results.forEach(function(r,i){if(r.status==="rejected")console.error((i?"order email":"hire_requests insert")+" failed:",r.reason)});
         var saved=results[0].status==="fulfilled",emailed=results[1].status==="fulfilled"&&results[1].value===true;
         if(!saved&&!emailed)throw new Error("the order could not be saved or emailed");
@@ -1309,13 +1309,13 @@ html[data-theme="light"] .pm-social a:hover,html[data-theme="light"] .pm-social 
       document.getElementById("done-name").textContent=name;
       document.getElementById("done-email").textContent=email;
       document.getElementById("done-service").textContent=service;
-      document.getElementById("done-budget").textContent=budget;
+      document.getElementById("done-plan").textContent=plan||"Not specified";
       form.hidden=true;done.hidden=false;
       window.scrollTo({top:0,behavior:"instant"});
       done.focus({preventScroll:true});
     }catch(x){
       console.error("hire order failed:",x);
-      fail(name,service,details,email);
+      fail(name,service,plan,details,email);
     }finally{
       btn.disabled=false;btn.classList.remove("is-loading");btn.textContent=label;
     }
@@ -1543,6 +1543,10 @@ document.addEventListener("touchstart",function(){},{passive:true});
     var MAP={excel:"MS Excel & Data Entry",word:"MS Word Formatting",seo:"On-Page SEO",web:"Website Build",apps:"Apps Build"};
     var sel=document.getElementById("f-service");
     if(key&&MAP[key]&&sel)sel.value=MAP[key];
+    /* the plan picked on the pricing page selects the matching option */
+    var PLANS={normal:"Normal",standard:"Standard",ultra:"Ultra",custom:"Customization"};
+    var plan=new URLSearchParams(location.search).get("plan"),psel=document.getElementById("f-plan");
+    if(plan&&PLANS[plan]&&psel)psel.value=PLANS[plan];
   }catch(e){}
 })();
 </script>

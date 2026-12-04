@@ -406,7 +406,7 @@ var SIGNATURE="STM Kayes";
     chips.appendChild(chip("Email",r.email,"mailto:"+r.email));
     if(r.phone)chips.appendChild(chip("Phone",r.phone,"tel:"+r.phone.replace(/[^+\d]/g,"")));
     chips.appendChild(chip("Service",r.service));
-    chips.appendChild(chip("Budget",budget(r)));
+    if(r.budget_amount!=null)chips.appendChild(chip("Budget",budget(r)));
     a.appendChild(chips);
     a.appendChild(el("div","text",r.message));
 
